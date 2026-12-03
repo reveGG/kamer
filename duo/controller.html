@@ -60,7 +60,7 @@ body.spiegel #midden,body.spiegel #onder,body.spiegel #info,body.spiegel #ui{dis
 .sp small{display:block;text-align:center;font-size:10px;letter-spacing:.3em;color:var(--goud2);text-transform:uppercase}
 .sp .k{display:flex;align-items:center;gap:6px;margin-top:6px}
 .sp .k b{flex:1;text-align:center;font-weight:400;font-size:16px;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center}
-.sp .k button{width:58px;height:52px;font-size:20px;border:1px solid rgba(194,166,107,.4)}
+.sp .k button{width:58px;height:52px;font-size:20px;display:flex;align-items:center;justify-content:center;color:var(--been);border:1px solid rgba(194,166,107,.4)}
 .sp .k button:active{background:rgba(194,166,107,.25)}
 .sp .uit{display:block;margin:6px auto 0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.65;padding:6px 14px}
 .sp.leeg b{opacity:.4}
@@ -71,13 +71,13 @@ body.spiegel #midden,body.spiegel #onder,body.spiegel #info,body.spiegel #ui{dis
 </head>
 <body>
 <div id="app">
-  <header><small>Kamer · controller</small><div id="status">Verbinden…</div></header>
+  <header><div id="status">Verbinden…</div></header>
   <div id="koppel"><p>Typ de code die op je laptop staat</p><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"><br><button class="knop band" id="verbind" style="margin-top:14px">Verbinden</button></div>
-  <div id="info" class="band"><div id="doel"></div><div id="prompt">—</div><div id="melding"></div></div>
-  <div id="spiegel"><h3>Spiegel</h3><p>Ga voor de camera van je laptop staan</p>
-    <div class="sp band" data-s="top"><small>Bovenaan</small><div class="k"><button data-d="-1">◀</button><b>—</b><button data-d="1">▶</button></div><button class="uit">Uittrekken</button></div>
-    <div class="sp band" data-s="broek"><small>Broek</small><div class="k"><button data-d="-1">◀</button><b>—</b><button data-d="1">▶</button></div><button class="uit">Uittrekken</button></div>
-    <div class="sp band" data-s="schoenen"><small>Schoenen</small><div class="k"><button data-d="-1">◀</button><b>—</b><button data-d="1">▶</button></div><button class="uit">Uittrekken</button></div>
+  <div id="info" class="band"><div id="prompt">—</div><div id="melding"></div></div>
+  <div id="spiegel"><h3>Spiegel</h3>
+    <div class="sp band" data-s="top"><small>Bovenaan</small><div class="k"><button data-d="-1" aria-label="Vorige"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M14 3L5 10l9 7z" fill="currentColor"/></svg></button><b>—</b><button data-d="1" aria-label="Volgende"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M6 3l9 7-9 7z" fill="currentColor"/></svg></button></div><button class="uit">Uittrekken</button></div>
+    <div class="sp band" data-s="broek"><small>Broek</small><div class="k"><button data-d="-1" aria-label="Vorige"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M14 3L5 10l9 7z" fill="currentColor"/></svg></button><b>—</b><button data-d="1" aria-label="Volgende"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M6 3l9 7-9 7z" fill="currentColor"/></svg></button></div><button class="uit">Uittrekken</button></div>
+    <div class="sp band" data-s="schoenen"><small>Schoenen</small><div class="k"><button data-d="-1" aria-label="Vorige"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M14 3L5 10l9 7z" fill="currentColor"/></svg></button><b>—</b><button data-d="1" aria-label="Volgende"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M6 3l9 7-9 7z" fill="currentColor"/></svg></button></div><button class="uit">Uittrekken</button></div>
     <div id="uitslag"></div>
     <div id="spknop"><button class="band" id="verstuur">Outfit versturen</button><button class="band" id="spsluit">Sluiten</button></div>
   </div>
@@ -88,8 +88,6 @@ body.spiegel #midden,body.spiegel #onder,body.spiegel #info,body.spiegel #ui{dis
     <div id="extra">
       <button id="richt">Richt opnieuw</button>
       <button id="sensor">Richten: beweging</button>
-      <div class="rij"><button id="klein">Cirkel −</button><button id="groot">Cirkel +</button></div>
-      <button id="wis">Wis punten</button>
     </div>
   </div>
 </div>
@@ -124,7 +122,7 @@ function verbind(c){c=(c||'').trim().toUpperCase();if(c.length<5){status('Typ de
   // 'hallo' blijven sturen tot de laptop antwoordt
   clearInterval(halloT);let pogingen=0;halloT=setInterval(()=>{if(verbonden){clearInterval(halloT);return}stuur({t:'hallo'});
     if(++pogingen===15)status('Geen antwoord van je laptop. Staat het spel daar open met dezelfde code?')},1000)}
-function nuVerbonden(){if(verbonden)return;verbonden=true;status('Verbonden met je laptop',true);if(navigator.vibrate)navigator.vibrate(40);vraagWakker();
+function nuVerbonden(){if(verbonden)return;verbonden=true;status('Verbonden',true);if(navigator.vibrate)navigator.vibrate(40);vraagWakker();
   let sl=null;try{sl=localStorage.getItem('kamer-slepen')}catch(e){}if(!sensorAan&&!sl)$('uitleg').style.display='flex'}
 // verbinding kwijt? (5 seconden niets van de laptop)
 setInterval(()=>{if(verbonden&&performance.now()-hostLaatst>5000){verbonden=false;status('Verbinding kwijt… opnieuw proberen');verbind(code)}},1000);
@@ -132,12 +130,12 @@ $('verbind').onclick=()=>verbind($('code').value);
 const hashCode=location.hash.slice(1);if(hashCode){$('code').value=hashCode;verbind(hashCode)}else{$('koppel').style.display='block';status('Niet verbonden')}
 
 function ontvang(m){if(!m)return;if(m.n){if(m.n<=laatsteN&&m.t!=='hallo')return;laatsteN=m.n}hostLaatst=performance.now();nuVerbonden();if(m.t!=='h')return;host.yaw=m.yaw;host.pitch=m.pitch;
-  $('prompt').textContent=m.prompt||'—';$('gebruik').classList.toggle('rdy',!!m.rdy);$('doel').textContent=m.doel||'';
+  $('prompt').textContent=m.prompt||'—';$('gebruik').classList.toggle('rdy',!!m.rdy);
   $('melding').textContent=m.toast||'';if(m.tril&&navigator.vibrate)navigator.vibrate([30,40,30]);
   document.body.classList.toggle('inui',!!m.ui&&m.ui!=='spiegel');document.body.classList.toggle('spiegel',m.ui==='spiegel');
   if(m.ui==='spiegel'&&m.kleren){for(const el of document.querySelectorAll('.sp')){const n=m.kleren[el.dataset.s];el.classList.toggle('leeg',!n);el.querySelector('b').textContent=n||'Niets';el.querySelector('.uit').textContent=n?'Uittrekken':'Aantrekken'}
     $('verstuur').style.display=m.kan?'':'none';$('uitslag').textContent=m.uitslag||''}
-  if(!m.gestart)status('Verbonden. Klik op je laptop om te beginnen.',true);else if(conn&&conn.open)status(m.actief?'Verbonden':'Gepauzeerd op je laptop',true);
+  status('Verbonden',true);
   if(nodigKalibratie&&sensorAan&&ruw&&m.gestart&&m.actief){kalibreer()}}
 
 /* ---- richten met de bewegingssensor ---- */
@@ -170,7 +168,7 @@ $('gebruik').onclick=()=>{stuur({t:'gebruik'});if(navigator.vibrate)navigator.vi
 $('sluit').onclick=()=>stuur({t:'sluit'});
 for(const el of document.querySelectorAll('.sp')){const s=el.dataset.s;el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{stuur({t:'kleed',s,d:+b.dataset.d});if(navigator.vibrate)navigator.vibrate(10)});el.querySelector('.uit').onclick=()=>stuur({t:'uitdoen',s})}
 $('verstuur').onclick=()=>{stuur({t:'verstuur'});if(navigator.vibrate)navigator.vibrate(30)};$('spsluit').onclick=()=>stuur({t:'sluit'});
-$('klein').onclick=()=>stuur({t:'cirkel',d:-1});$('groot').onclick=()=>stuur({t:'cirkel',d:1});$('wis').onclick=()=>stuur({t:'wis'});
+
 
 /* ---- joystick ---- */
 const joyV=$('joyvak'),joyK=$('joyk'),JR=48;let joyId=null,jcx=0,jcy=0;
